@@ -1,0 +1,48 @@
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: krikbuzz-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-krikbuzz}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-krikbuzz_dev_pass}
+      POSTGRES_DB: ${POSTGRES_DB:-krikbuzz}
+    ports:
+      - "5432:5432"
+    volumes:
+      - krikbuzz_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-krikbuzz} -d ${POSTGRES_DB:-krikbuzz}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: krikbuzz-backend
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql+asyncpg://${POSTGRES_USER:-krikbuzz}:${POSTGRES_PASSWORD:-krikbuzz_dev_pass}@db:5432/${POSTGRES_DB:-krikbuzz}
+      JWT_SECRET: ${JWT_SECRET:-dev-only-jwt-secret-change-in-production-32chars}
+      SEED_ADMIN_EMAIL: ${SEED_ADMIN_EMAIL:-admin@krikbuzz.live}
+      SEED_ADMIN_PASSWORD: ${SEED_ADMIN_PASSWORD:-ChangeMeAdmin123!}
+      SEED_ADMIN_NAME: ${SEED_ADMIN_NAME:-Match Admin}
+      SEED_FAN_EMAIL: ${SEED_FAN_EMAIL:-fan@krikbuzz.live}
+      SEED_FAN_PASSWORD: ${SEED_FAN_PASSWORD:-ChangeMeFan123!}
+      SEED_FAN_NAME: ${SEED_FAN_NAME:-Aarav Sharma}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      GEMINI_MODEL: ${GEMINI_MODEL:-gemini-2.5-flash}
+      SIMULATOR_ENABLED: ${SIMULATOR_ENABLED:-true}
+      SIMULATOR_INTERVAL_MS: ${SIMULATOR_INTERVAL_MS:-2500}
+      DEMO_MATCH_MAX_OVERS: ${DEMO_MATCH_MAX_OVERS:-5}
+      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:5173,http://127.0.0.1:5173}
+    ports:
+      - "8000:8000"
+
+volumes:
+  krikbuzz_pgdata:

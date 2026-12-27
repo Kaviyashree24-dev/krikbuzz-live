@@ -4,6 +4,13 @@ A real-time, full-stack cricket match centre built for **India AI Open — Round
 
 > **Demo Match Notice:** Match `id="demo"` (*Mumbai Mavericks vs Bengaluru Strikers*) is a **simulated demo match** (5 overs per innings, looping continuously at ~2.5s per ball). It is explicitly labeled as a demo simulation across the UI and API and does not claim to be real cricket data.
 
+## Live Deployment
+
+- **Frontend (Vercel):** https://krikbuzz-live-three-flame.vercel.app/
+- **Backend API (Render):** https://krikbuzz-live-api-nd0f.onrender.com
+- **Health Check:** https://krikbuzz-live-api-nd0f.onrender.com/api/health
+- **Database:** PostgreSQL (Neon, persistent)
+
 ---
 
 ## Feature Status
@@ -16,7 +23,7 @@ A real-time, full-stack cricket match centre built for **India AI Open — Round
 | **M4** | Over Predictions (`0-5`, `6-10`, `11+`, update before lock, strict lock, 10/3/0 scoring, live leaderboard) | ✅ Complete & tested |
 | **M5** | Fan Chat (realtime WS, 5 msgs / 10s rate limit → `429`, AI moderation → `422`) | ✅ Complete & tested |
 | **M6** | AI Commentary (non-blocking async) + Grounded "Ask the Match" (never invents stats) | ✅ Complete & tested |
-| **M7** | Responsive mobile-first dark navy & pitch-green UI, loading/empty/error states, accessibility | ✅ Complete & verified |
+| **M7** | Responsive mobile-first **Navy Blue & Gold** UI (`#172033` / `#101827` / `#243247` / `#F59E0B`) across Home, Dashboard, Live Scores, Matches, Rankings, News & AI, Statistics (with live bar charts), Predictions, Fan Chat, About, Settings & Profile, Auth, Logout, and Admin Console | ✅ Complete & verified |
 | **G2** | AI 3-highlight innings summary after each innings | ✅ Complete & tested |
 | **G1** | Redis Pub/Sub multi-instance WS scaling | 📋 Documented in [ARCHITECTURE.md](ARCHITECTURE.md) |
 | **Bonus** | Offline PWA scorecard, wicket push notifications, voice Ask the Match | 📋 Not implemented (future work) |

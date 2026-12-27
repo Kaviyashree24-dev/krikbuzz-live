@@ -1,0 +1,10 @@
+warning: in the working copy of 'backend/app/config.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'backend/app/database.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'backend/app/rate_limiter.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'backend/tests/conftest.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'backend/tests/test_contract_and_security.py', LF will be replaced by CRLF the next time Git touches it
+backend/app/config.py
+backend/app/database.py
+backend/app/rate_limiter.py
+backend/tests/conftest.py
+backend/tests/test_contract_and_security.py

@@ -171,3 +171,34 @@ def test_security_hygiene_no_secrets_or_unsafe_sql() -> None:
         assert "AIza" not in src, f"Potential API key in {py_file}"
         # Block unsafe SQL formatting via text(f"...")
         assert not re.search(r'text\(\s*f["\']', src), f"Unsafe f-string SQL in {py_file}"
+
+
+def test_asyncpg_url_normalization_for_managed_postgres() -> None:
+    """Ensure Neon/Supabase SSL params translate cleanly for asyncpg without breaking local URLs."""
+    from app.config import normalize_asyncpg_url
+
+    # Neon URL with sslmode=require and channel_binding=require
+    neon = "postgresql://user:pass@ep-cool.neon.tech/neondb?sslmode=require&channel_binding=require"
+    assert (
+        normalize_asyncpg_url(neon)
+        == "postgresql+asyncpg://user:pass@ep-cool.neon.tech/neondb?ssl=require"
+    )
+
+    # Heroku/Render postgres:// scheme
+    render = "postgres://user:pass@dpg-123.oregon-postgres.render.com/db?sslmode=verify-full"
+    assert (
+        normalize_asyncpg_url(render)
+        == "postgresql+asyncpg://user:pass@dpg-123.oregon-postgres.render.com/db?ssl=require"
+    )
+
+    # Local Docker Postgres URL remains untouched
+    local = "postgresql+asyncpg://krikbuzz:pass@localhost:5432/krikbuzz"
+    assert normalize_asyncpg_url(local) == local
+
+    # Explicit ssl= param takes precedence over sslmode=
+    explicit = "postgresql://u:p@host/db?ssl=require&sslmode=prefer&channel_binding=require"
+    assert normalize_asyncpg_url(explicit) == "postgresql+asyncpg://u:p@host/db?ssl=require"
+
+    # sslmode=disable preserved
+    disabled = "postgresql://u:p@localhost:5432/db?sslmode=disable"
+    assert normalize_asyncpg_url(disabled) == "postgresql+asyncpg://u:p@localhost:5432/db?ssl=disable"

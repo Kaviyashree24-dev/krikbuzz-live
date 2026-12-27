@@ -1,7 +1,55 @@
 """Application configuration loaded safely from environment variables."""
 
 from functools import lru_cache
+from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
+
 from pydantic_settings import BaseSettings, SettingsConfigDict
+
+# Params accepted by libpq/psycopg/Neon URLs that cause asyncpg.connect() TypeError
+_UNSUPPORTED_ASYNCPG_PARAMS = {"channel_binding", "gssencmode", "target_session_attrs"}
+
+
+def normalize_asyncpg_url(raw_url: str) -> str:
+    """Convert postgres:// / postgresql:// URLs to postgresql+asyncpg:// safely.
+
+    - Translates libpq 'sslmode' -> asyncpg 'ssl' (require/verify-ca/verify-full -> require).
+    - Strips unsupported asyncpg params such as Neon's 'channel_binding=require'.
+    - Leaves local Docker Postgres URLs without query params unchanged.
+    """
+    url = raw_url.strip()
+    if not url:
+        return url
+
+    parts = urlsplit(url)
+    scheme = parts.scheme
+    if scheme in ("postgres", "postgresql"):
+        scheme = "postgresql+asyncpg"
+
+    if not parts.query:
+        return urlunsplit((scheme, parts.netloc, parts.path, "", parts.fragment))
+
+    query_pairs = parse_qsl(parts.query, keep_blank_values=True)
+    has_explicit_ssl = any(k.lower() == "ssl" for k, _ in query_pairs)
+    cleaned: list[tuple[str, str]] = []
+
+    for key, value in query_pairs:
+        lk = key.lower()
+        if lk in _UNSUPPORTED_ASYNCPG_PARAMS:
+            continue
+        if lk == "sslmode":
+            if has_explicit_ssl:
+                continue
+            mode = value.lower().strip()
+            if mode in ("require", "verify-ca", "verify-full"):
+                cleaned.append(("ssl", "require"))
+            elif mode == "disable":
+                cleaned.append(("ssl", "disable"))
+            elif mode in ("prefer", "allow"):
+                cleaned.append(("ssl", "prefer"))
+            continue
+        cleaned.append((key, value))
+
+    return urlunsplit((scheme, parts.netloc, parts.path, urlencode(cleaned), parts.fragment))
 
 
 class Settings(BaseSettings):
@@ -60,13 +108,8 @@ class Settings(BaseSettings):
 
     @property
     def normalized_database_url(self) -> str:
-        """Ensure postgres:// or postgresql:// URLs use the asyncpg driver."""
-        url = self.database_url.strip()
-        if url.startswith("postgres://"):
-            return "postgresql+asyncpg://" + url[len("postgres://") :]
-        if url.startswith("postgresql://") and "+asyncpg" not in url:
-            return "postgresql+asyncpg://" + url[len("postgresql://") :]
-        return url
+        """Ensure PostgreSQL URLs use asyncpg and compatible SSL query params."""
+        return normalize_asyncpg_url(self.database_url)
 
 
 @lru_cache(maxsize=1)

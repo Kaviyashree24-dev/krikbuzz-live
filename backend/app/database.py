@@ -23,8 +23,9 @@ settings = get_settings()
 engine: AsyncEngine = create_async_engine(
     settings.normalized_database_url,
     pool_pre_ping=True,
-    pool_size=10,
-    max_overflow=20,
+    pool_size=5,
+    max_overflow=5,
+    pool_recycle=300,
     future=True,
 )
 
@@ -52,15 +53,23 @@ async def init_db() -> None:
     async with engine.begin() as conn:
         await conn.run_sync(Base.metadata.create_all)
         if conn.dialect.name == "postgresql":
-            await conn.execute(
-                text("ALTER TABLE balls DROP CONSTRAINT IF EXISTS ck_balls_extra_type")
-            )
-            await conn.execute(
+            check_def = await conn.execute(
                 text(
-                    "ALTER TABLE balls ADD CONSTRAINT ck_balls_extra_type "
-                    "CHECK (extra_type IN ('none', 'wide', 'noball', 'bye', 'legbye'))"
+                    "SELECT pg_get_constraintdef(oid) FROM pg_constraint "
+                    "WHERE conname = 'ck_balls_extra_type' AND conrelid = 'balls'::regclass"
                 )
             )
+            current_def = check_def.scalar_one_or_none() or ""
+            if "legbye" not in current_def:
+                await conn.execute(
+                    text("ALTER TABLE balls DROP CONSTRAINT IF EXISTS ck_balls_extra_type")
+                )
+                await conn.execute(
+                    text(
+                        "ALTER TABLE balls ADD CONSTRAINT ck_balls_extra_type "
+                        "CHECK (extra_type IN ('none', 'wide', 'noball', 'bye', 'legbye'))"
+                    )
+                )
 
 
 async def check_db_connection() -> bool:

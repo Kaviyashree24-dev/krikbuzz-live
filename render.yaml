@@ -1,0 +1,56 @@
+# Render Blueprint for Krikbuzz Live backend (FastAPI + WebSockets)
+# Deploy this with a persistent PostgreSQL database (Neon or Supabase recommended;
+# Render's free Postgres expires after 30 days).
+# Never commit real secret values to this file — enter them in the Render dashboard.
+services:
+  - type: web
+    name: krikbuzz-live-api
+    runtime: docker
+    rootDir: backend
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /api/health
+    autoDeploy: true
+    plan: free
+    envVars:
+      - key: ENVIRONMENT
+        value: production
+      - key: DATABASE_URL
+        sync: false
+      - key: JWT_SECRET
+        generateValue: true
+      - key: JWT_ALGORITHM
+        value: HS256
+      - key: JWT_EXPIRE_MINUTES
+        value: "1440"
+      - key: SEED_ADMIN_EMAIL
+        sync: false
+      - key: SEED_ADMIN_PASSWORD
+        sync: false
+      - key: SEED_ADMIN_NAME
+        value: Match Admin
+      - key: SEED_FAN_EMAIL
+        sync: false
+      - key: SEED_FAN_PASSWORD
+        sync: false
+      - key: SEED_FAN_NAME
+        value: Aarav Sharma
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: GEMINI_MODEL
+        value: gemini-2.5-flash
+      - key: GEMINI_TIMEOUT_SECONDS
+        value: "4.0"
+      - key: SIMULATOR_ENABLED
+        value: "true"
+      - key: SIMULATOR_INTERVAL_MS
+        value: "2500"
+      - key: DEMO_MATCH_MAX_OVERS
+        value: "5"
+      - key: INNINGS_BREAK_SECONDS
+        value: "6"
+      - key: CHAT_RATE_LIMIT_MAX
+        value: "5"
+      - key: CHAT_RATE_LIMIT_WINDOW_SECONDS
+        value: "10"
+      - key: CORS_ORIGINS
+        sync: false

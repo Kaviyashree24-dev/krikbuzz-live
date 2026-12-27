@@ -76,15 +76,23 @@ async def db_session() -> AsyncGenerator[AsyncSession, None]:
     async with test_engine.begin() as conn:
         await conn.run_sync(Base.metadata.create_all)
         if conn.dialect.name == "postgresql":
-            await conn.execute(
-                text("ALTER TABLE balls DROP CONSTRAINT IF EXISTS ck_balls_extra_type")
-            )
-            await conn.execute(
+            check_def = await conn.execute(
                 text(
-                    "ALTER TABLE balls ADD CONSTRAINT ck_balls_extra_type "
-                    "CHECK (extra_type IN ('none', 'wide', 'noball', 'bye', 'legbye'))"
+                    "SELECT pg_get_constraintdef(oid) FROM pg_constraint "
+                    "WHERE conname = 'ck_balls_extra_type' AND conrelid = 'balls'::regclass"
                 )
             )
+            current_def = check_def.scalar_one_or_none() or ""
+            if "legbye" not in current_def:
+                await conn.execute(
+                    text("ALTER TABLE balls DROP CONSTRAINT IF EXISTS ck_balls_extra_type")
+                )
+                await conn.execute(
+                    text(
+                        "ALTER TABLE balls ADD CONSTRAINT ck_balls_extra_type "
+                        "CHECK (extra_type IN ('none', 'wide', 'noball', 'bye', 'legbye'))"
+                    )
+                )
 
     session_factory = async_sessionmaker(
         bind=test_engine,

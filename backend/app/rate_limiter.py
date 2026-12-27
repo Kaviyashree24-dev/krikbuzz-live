@@ -36,4 +36,10 @@ class SlidingWindowRateLimiter:
             self._hits.pop(key, None)
 
 
-chat_rate_limiter = SlidingWindowRateLimiter(max_requests=5, window_seconds=10.0)
+from app.config import get_settings
+
+_settings = get_settings()
+chat_rate_limiter = SlidingWindowRateLimiter(
+    max_requests=_settings.chat_rate_limit_max,
+    window_seconds=float(_settings.chat_rate_limit_window_seconds),
+)

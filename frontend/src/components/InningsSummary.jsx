@@ -39,26 +39,26 @@ export default function InningsSummary({ match, liveSummaries }) {
       {cards.map((card) => (
         <article
           key={card.innings}
-          className="rounded-2xl border border-pitch-500/30 bg-gradient-to-br from-navy-800 to-navy-900 p-5"
+          className="broadcast-card rounded-2xl border-[#F59E0B]/35 p-5"
         >
           <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-2">
-              <Sparkles className="h-4 w-4 text-pitch-400" />
+              <Sparkles className="h-4 w-4 text-[#F59E0B]" />
               <h3 className="text-sm font-semibold text-white">
                 Innings {card.innings} AI Summary — {card.team}
               </h3>
             </div>
-            <span className="inline-flex items-center gap-1 rounded-full bg-pitch-500/15 px-2.5 py-0.5 text-[10px] font-semibold text-pitch-400">
+            <span className="inline-flex items-center gap-1 rounded-full border border-[#F59E0B]/35 bg-[#F59E0B]/15 px-2.5 py-0.5 text-[10px] font-semibold text-[#FCD34D]">
               <ListChecks className="h-3 w-3" />3 Highlights · {card.source}
             </span>
           </div>
-          <ul className="space-y-2 text-xs text-slate-200">
+          <ul className="space-y-2 text-xs text-[#e2e8f0]">
             {card.highlights.map((item, idx) => (
               <li
                 key={idx}
-                className="flex items-start gap-2.5 rounded-xl bg-navy-950/60 px-3 py-2"
+                className="flex items-start gap-2.5 rounded-lg border border-[#334561] bg-[#172033] px-3 py-2"
               >
-                <span className="mt-0.5 inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-pitch-500/20 text-[10px] font-bold text-pitch-400">
+                <span className="mt-0.5 inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-[#F59E0B]/20 text-[10px] font-bold text-[#F59E0B]">
                   {idx + 1}
                 </span>
                 <span className="leading-relaxed">{item}</span>

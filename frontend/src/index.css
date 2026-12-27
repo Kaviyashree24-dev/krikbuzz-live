@@ -5,43 +5,61 @@
 @layer base {
   html,
   body {
-    background-color: #070d1b;
-    color: #f1f5f9;
-    font-family: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+    background-color: #172033;
+    color: #ffffff;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
     overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
   }
 
   code,
   .font-mono {
-    font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
   }
 
   .tabular-nums {
     font-variant-numeric: tabular-nums;
   }
+
+  ::selection {
+    background-color: rgba(245, 158, 11, 0.3);
+    color: #ffffff;
+  }
+}
+
+/* Consistent Navy Blue & Gold card surface */
+.broadcast-card {
+  background-color: #243247;
+  border: 1px solid #334561;
+  box-shadow: 0 8px 24px -10px rgba(8, 12, 22, 0.55);
+  transition: border-color 180ms ease, box-shadow 180ms ease, background-color 180ms ease;
+}
+
+.broadcast-card:hover {
+  border-color: rgba(245, 158, 11, 0.38);
+  box-shadow: 0 12px 28px -10px rgba(8, 12, 22, 0.68);
 }
 
 .scoreboard-glow {
-  background:
-    radial-gradient(ellipse 65% 85% at 88% 12%, rgba(16, 185, 129, 0.14), transparent 65%),
-    radial-gradient(ellipse 55% 75% at 10% 95%, rgba(56, 189, 248, 0.08), transparent 65%),
-    linear-gradient(145deg, #101b33 0%, #0b1325 65%, #091121 100%);
+  background: linear-gradient(145deg, #243247 0%, #1c283c 100%);
+  border: 1px solid #334561;
+  box-shadow: 0 12px 30px -12px rgba(8, 12, 22, 0.65);
 }
 
-/* Subtle dark scrollbars */
+/* Subtle custom scrollbars */
 ::-webkit-scrollbar {
   width: 6px;
   height: 6px;
 }
 ::-webkit-scrollbar-track {
-  background: transparent;
+  background: #101827;
 }
 ::-webkit-scrollbar-thumb {
-  background: rgba(148, 163, 184, 0.22);
+  background: #3b4f6e;
   border-radius: 9999px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(16, 185, 129, 0.45);
+  background: #f59e0b;
 }
 
 .pb-safe {

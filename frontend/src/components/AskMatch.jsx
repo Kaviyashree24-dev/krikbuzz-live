@@ -36,19 +36,19 @@ export default function AskMatch({ matchId }) {
   }
 
   return (
-    <section className="rounded-2xl border border-navy-700 bg-navy-900 p-5">
+    <section className="broadcast-card rounded-2xl p-5">
       <div className="mb-2 flex items-center justify-between gap-2">
         <div className="flex items-center gap-2">
-          <Sparkles className="h-5 w-5 text-pitch-400" />
+          <Sparkles className="h-5 w-5 text-[#F59E0B]" />
           <h2 className="text-base font-semibold text-white">Ask the Match</h2>
         </div>
-        <span className="rounded-full border border-navy-600 bg-navy-800 px-2.5 py-0.5 text-[10px] font-medium text-slate-300">
+        <span className="rounded-full border border-[#334561] bg-[#172033] px-2.5 py-0.5 text-[10px] font-medium text-[#B8C2D1]">
           DB-Grounded Only
         </span>
       </div>
 
-      <p className="mb-3 text-xs text-slate-400">
-        Answers use <strong className="text-slate-200">only</strong> stored ball-by-ball PostgreSQL
+      <p className="mb-3 text-xs text-[#B8C2D1]">
+        Answers use <strong className="text-white">only</strong> stored ball-by-ball PostgreSQL
         data. Unverifiable or external questions are politely refused.
       </p>
 
@@ -58,7 +58,7 @@ export default function AskMatch({ matchId }) {
             key={s}
             type="button"
             onClick={() => askQuestion(s)}
-            className="rounded-lg border border-navy-600 bg-navy-800 px-2.5 py-1 text-[11px] text-slate-300 transition hover:border-pitch-500/50 hover:text-white focus:outline-none focus:ring-2 focus:ring-pitch-500"
+            className="rounded-lg border border-[#334561] bg-[#172033] px-2.5 py-1 text-[11px] text-[#B8C2D1] transition hover:border-[#F59E0B]/60 hover:text-white focus:outline-none focus:ring-2 focus:ring-[#F59E0B]"
           >
             {s}
           </button>
@@ -79,12 +79,12 @@ export default function AskMatch({ matchId }) {
           onChange={(e) => setQuestion(e.target.value)}
           placeholder="Ask about score, run rate, top scorer, extras..."
           aria-label="Ask the Match question"
-          className="flex-1 rounded-xl border border-navy-600 bg-navy-950 px-3 py-2 text-xs text-white placeholder-slate-500 focus:border-pitch-500 focus:outline-none focus:ring-2 focus:ring-pitch-500/30"
+          className="flex-1 rounded-lg border border-[#334561] bg-[#172033] px-3 py-2 text-xs text-white placeholder-[#8ea0ba] focus:border-[#F59E0B] focus:outline-none focus:ring-2 focus:ring-[#F59E0B]/25"
         />
         <button
           type="submit"
           disabled={loading}
-          className="inline-flex items-center gap-1.5 rounded-xl bg-pitch-500 px-3.5 py-2 text-xs font-semibold text-navy-950 transition hover:bg-pitch-400 focus:outline-none focus:ring-2 focus:ring-pitch-400 disabled:opacity-60"
+          className="inline-flex items-center gap-1.5 rounded-lg bg-[#F59E0B] px-3.5 py-2 text-xs font-bold text-[#101827] transition hover:bg-[#FBBF24] focus:outline-none focus:ring-2 focus:ring-[#F59E0B]/60 disabled:opacity-60"
         >
           <Send className="h-3.5 w-3.5" />
           {loading ? "Thinking..." : "Ask"}
@@ -94,7 +94,7 @@ export default function AskMatch({ matchId }) {
       {error && (
         <div
           role="alert"
-          className="mt-3 flex items-center gap-2 rounded-xl border border-red-500/40 bg-red-500/10 px-3 py-2 text-xs text-red-200"
+          className="mt-3 flex items-center gap-2 rounded-lg border border-live-500/40 bg-live-500/10 px-3 py-2 text-xs text-red-200"
         >
           <AlertCircle className="h-3.5 w-3.5 shrink-0" />
           <span>{error}</span>
@@ -105,14 +105,14 @@ export default function AskMatch({ matchId }) {
         <div
           className={`mt-3 rounded-xl border p-3.5 text-xs ${
             result.grounded
-              ? "border-pitch-500/30 bg-pitch-500/10 text-slate-100"
-              : "border-amber-500/30 bg-amber-500/10 text-amber-100"
+              ? "border-pitch-500/35 bg-pitch-500/10 text-white"
+              : "border-[#F59E0B]/35 bg-[#F59E0B]/10 text-[#FCD34D]"
           }`}
           aria-live="polite"
         >
           <div className="mb-1.5 flex flex-wrap items-center justify-between gap-2">
-            <span className="font-semibold text-white">“{result.question}”</span>
-            <span className="rounded bg-navy-950/70 px-2 py-0.5 text-[10px] font-medium text-slate-300">
+            <span className="font-semibold text-white">&ldquo;{result.question}&rdquo;</span>
+            <span className="rounded bg-[#101827]/80 px-2 py-0.5 text-[10px] font-medium text-[#B8C2D1]">
               {result.grounded ? "Verified from Match Data" : "Out of Scope / Refused"} ·{" "}
               {result.source}
             </span>
